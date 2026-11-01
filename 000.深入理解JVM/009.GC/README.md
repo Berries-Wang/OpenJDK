@@ -1,12 +1,28 @@
 # JVM GC(Garbage Collection)
 
+## 目录导览：源码级深度文档（8u312 + 21 双版本）
+
+| 主题 | 文档 |
+|---|---|
+| **总览：每种收集器怎么清理、哪里 STW（14 行收集器 × 阶段对照矩阵）** | [035.GC清理流程全景-各收集器STW对照.md](./035.GC清理流程全景-各收集器STW对照.md) |
+| 三色标记与 SATB（漏标原理：CMS 增量更新 vs G1 SATB，两架构写屏障汇编） | [030.三色标记与SATB.md](./030.三色标记与SATB.md) |
+| G1 并发标记周期全流程（时序大图/CMTask 状态机/双位图/自适应 IHOP） | [031.G1并发标记周期源码解析.md](./031.G1并发标记周期源码解析.md) |
+| CMS 全周期源码 + 移除史（JEP 291→363） | [032.CMS源码解析-OpenJDK8u312.md](./032.CMS源码解析-OpenJDK8u312.md) |
+| ZGC 源码（21：染色指针/加载屏障/分代双实现 gc/x vs gc/z） | [033.ZGC源码解析-OpenJDK21.md](./033.ZGC源码解析-OpenJDK21.md) |
+| Shenandoah 概览（21：LRB/转发指针复用 markWord/Update References） | [034.Shenandoah概览-OpenJDK21.md](./034.Shenandoah概览-OpenJDK21.md) |
+| 卡表（Card Table，8u312 与 21 成对深挖） | [025.Card Table相关资料/](./025.Card%20Table相关资料/) |
+| GC Locker（JNI Critical 为什么推迟 Young GC；21 的 pin_object 接口） | [013.GC_locker.md](./013.GC_locker.md) |
+| 收集器演进（8→18→21+） | [023.OpenJDK8-18垃圾收集器的变化.md](./023.OpenJDK8-18垃圾收集器的变化.md) |
+
+> 体系研究文档（内存模型/收集器总览/各收集器专文）：[../../005.OpenJDK/002.OpenJDK8u312-GA/](../../005.OpenJDK/002.OpenJDK8u312-GA/)（8u312 版）、[../../005.OpenJDK/007.OpenJDK21-GA/](../../005.OpenJDK/007.OpenJDK21-GA/)（21 版）
+
 ## Garbage Collector 预览
 |GC|Optize For(优化方向/更适合于)|备注|建议适用版本|
 |-|-|-|-|
 |Serial|Memory Footprint|更少额外资源占用||
 |Parallel|Throughput|吞吐量||
 |G1|Throughput/Latency Balance|吞吐量/延迟 平衡||
-|ZGC|Low Latency <br/>< 1ms Max GC pauses time(并不是平均活P999)|低延迟,吞吐量比G1低15%,查看:<br/>1.[ZGC来了](./024.GC-ZGC/005.LESSONS/1249236645-1-16.mp4) <br/>2. [Java开发者日 - ZGC与下一代分代ZGC](./024.GC-ZGC/005.LESSONS/1167843939-1-192.mp4)|>=16<sub>有了'Concurrent Thread-Stack Processing':[亚毫秒级别暂停的ZGC原理与极限情况性能测试(下)](./024.GC-ZGC/005.LESSONS/560287467-1-208.mp4/)再用,使得暂停不到毫秒时间</sub>|
+|ZGC|Low Latency <br/>< 1ms Max GC pauses time(并不是平均活P999)|低延迟,吞吐量比G1低15%,查看:<br/>1.ZGC来了 <br/>2. Java开发者日 - ZGC与下一代分代ZGC|>=16<sub>有了'Concurrent Thread-Stack Processing'再用,使得暂停不到毫秒时间</sub>|
 
 ---
 
@@ -18,7 +34,7 @@
 
 ## 各垃圾收集器性能对比
 ### JDK8 中
-- [JDK8 GC Collector性能比对](./008.G1/008.Blogs/P99-CONF/000.G1%3A-To-Infinity-and-Beyond/000.G1%3ATo-Infinity-and-Beyond.md)
+- [JDK8 GC Collector性能比对](./008.GC-Garbage-First%20%28G1%29/008.Blogs/P99-CONF/000.G1%3A-To-Infinity-and-Beyond/000.G1%3ATo-Infinity-and-Beyond.md)
 
 ---
 
@@ -71,12 +87,12 @@
 >> 1. https://www.bilibili.com/video/BV1jv4y1K7Fo/?spm_id_from=333.999.0.0&vd_source=9eef164b234175c1ae3ca71733d5a727 视频中，Footprint也是一种指标。
 
 ## JVM内存空间初始化
-> 004.OpenJDK(JVM)学习/003.JVM启动/001.Universe初始化/README.md
+> 000.深入理解JVM/003.JVM启动/001.Universe初始化/README.md
 
 ## JVM堆的划分(仅Heap)
 &nbsp;&nbsp; 不同的收集器有着自己不同的实现，具体还得根据收集器来分析判断
 
-&nbsp;&nbsp; 从 005.OpenJDK/001.openJdk8-b120/jdk-jdk8-b120/hotspot/src/share/vm/memory/universe.cpp#universe_init开始
+&nbsp;&nbsp; 从 005.OpenJDK/002.OpenJDK8u312-GA/OpenJDK8U312-GA/hotspot/src/share/vm/memory/universe.cpp#universe_init开始
 ## CollectedHeap
 &nbsp;&nbsp;CollectedHeap是一个接口，CollectedHeap类根据CollectorPolicy中设置的值确定策略。CollectedHeap类定义了对象的分配和回收的接口。
 ### 重要方法
@@ -102,11 +118,11 @@
 ## JVM参数
 ### 1. CompressedClassSpaceSize （与UseCompressedOops区分）
 > 这个参数主要是设置Klass Metaspace的大小，不过这个参数设置了也不一定起作用，前提是能开启压缩指针，假如-Xmx超过了32G，压缩指针是开启不来的。如果有Klass Metaspace，那这块内存是和Heap连着的。
-- <img src="./pics/20160602101028338.png"/>
-- <img src="./pics/compressed_class_space-001.png"/>
+- <img src="../008.JVM内存/000.JVM自动内存管理/pics/20160602101028338.png"/>
+- <img src="../008.JVM内存/000.JVM自动内存管理/pics/compressed_class_space-001.png"/>
 + >> Klass Metaspace 的空间是包含在Metaspace里面的,
 ### 2. MetaspaceSize
-+ 定义于文件: 005.OpenJDK/001.openJdk8-b120/jdk-jdk8-b120/hotspot/src/share/vm/runtime/globals.hpp
++ 定义于文件: 005.OpenJDK/002.OpenJDK8u312-GA/OpenJDK8U312-GA/hotspot/src/share/vm/runtime/globals.hpp
 + 这个JVM参数是指Metaspace扩容时触发FullGC的初始化阈值，也是最小的阈值。这里有几个要点需要明确：
   - 如果没有配置-XX:MetaspaceSize，那么触发FGC的阈值是21807104（约20.8m），可以通过jinfo -flag MetaspaceSize pid得到这个值；jps -v也可以查看jvm的参数设置情况。
   - 如果配置了-XX:MetaspaceSize，那么触发FGC的阈值就是配置的值；
@@ -127,7 +143,7 @@ libc.so.6!clone() (/build/glibc-eX1tMB/glibc-2.31/sysdeps/unix/sysv/linux/x86_64
 
 ## 注意事项
 ### FULL GC 是串行的
-> [004.OpenJDK(JVM)学习/009.GC/008.G1/008.Full-GC-G1.md](../../004.OpenJDK(JVM)学习/009.GC/008.G1/008.Full-GC-G1.md)
+> [008.Full-GC-G1.md](./008.GC-Garbage-First%20%28G1%29/008.Full-GC-G1.md)
 
 
 > ZGC 后就不是了，见:[023.OpenJDK8-18垃圾收集器的变化.md](./023.OpenJDK8-18垃圾收集器的变化.md)

@@ -1,6 +1,20 @@
 # OpenJDK(JVM)学习
 &nbsp;&nbsp;对着源码 && 数据 && 官方文档 && 博客来学习总结的，特此记录。
 
+## 目录导览（2026-11 双版本重构后的阅读地图）
+
+> 全部机制类文档统一为「8u312 源码 + 21 源码 + 8 vs 21 对比 + ASCII 图 + 白话术语」五位一体；源码树：8u312 = [../005.OpenJDK/002.OpenJDK8u312-GA/OpenJDK8U312-GA/](../005.OpenJDK/002.OpenJDK8u312-GA/OpenJDK8U312-GA/)，21 = [../005.OpenJDK/007.OpenJDK21-GA/OpenJDK21-GA/](../005.OpenJDK/007.OpenJDK21-GA/OpenJDK21-GA/)；平台约定：Linux + x86_64/aarch64 双架构对照。
+
+| 入口问题 | 推荐阅读顺序 |
+|---|---|
+| JVM 怎么启动的？ | [003.JVM启动/](./003.JVM启动/)：JDK8 流程 → JDK21 流程 → 对比 |
+| 启动之后的内核世界 | [002.JVM内核/000.JVM内核全景.md](./002.JVM内核/000.JVM内核全景.md) → VMThread/JavaThread/字节码解释器/栈帧 |
+| 内存怎么布局？ | [008.JVM内存/README.md](./008.JVM内存/README.md)：堆/对象布局/元空间/CodeCache/NMT/堆外 |
+| GC 怎么工作？ | [009.GC/README.md](./009.GC/README.md) 顶部导览：三色/SATB → G1 并发标记 → CMS → ZGC → Shenandoah |
+| 代码怎么被执行？ | [022.JVM执行引擎/README.md](./022.JVM执行引擎/README.md)（取指/译码/适配器/本地方法）→ [028.JIT/README.md](./028.JIT/README.md)（分层编译/deopt/OSR） |
+| 安全点是什么？ | [016.SafePoint/000.安全点-SafePoint.md](./016.SafePoint/000.安全点-SafePoint.md)（含 21 Handshake） |
+| 虚拟线程怎么回事？ | [023.VirtualThread/README.md](./023.VirtualThread/README.md)：Continuation → 调度与 pin → StackChunk 与 GC |
+
 ---
 
 ## C/C++代码如何进入Java代码执行

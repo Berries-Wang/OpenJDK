@@ -5,13 +5,10 @@
 
 ---
 ## 课程
-+ [01-ZGC来了](./005.LESSONS/1249236645-1-16.mp4): 1. 非分代 、 分代ZGC的性能比较;
-+ [分代 ZGC 的由来与底层原理](./005.LESSONS/1065521679-1-16.mp4)
++ 01-ZGC来了: 1. 非分代 、 分代ZGC的性能比较;
++ 分代 ZGC 的由来与底层原理
 + 亚毫秒级别暂停的ZGC原理与极限情况性能测试(上)
-   - [亚毫秒级别暂停的ZGC原理与极限情况性能测试(上)](./005.LESSONS/560287464-1-16.mp4/)
-   - [亚毫秒级别暂停的ZGC原理与极限情况性能测试(中)](./005.LESSONS/560287365-1-16.mp4/)
-   - [亚毫秒级别暂停的ZGC原理与极限情况性能测试(下)](./005.LESSONS/560287467-1-208.mp4/)
-+  [Java开发者日 - ZGC与下一代分代ZGC](./005.LESSONS/1167843939-1-192.mp4)
++  Java开发者日 - ZGC与下一代分代ZGC
    - ![wechat_2025-05-11_115358_878.png](./images/wechat_2025-05-11_115358_878.png)
 +  [深入讨论ZGC架构.png](./Docs/深入探讨%20ZGC%20的架构.png) & [深入讨论ZGC架构.pdf](./Docs/深入了解%20ZGC%20的架构.java.pdf) & [深入讨论ZGC架构-v2](./Docs/ZGC-Jfokus-2018.pdf)
 + [美团`新一代垃圾回收器ZGC的探索与实践`比较久远-未分代-需要注意](./Docs/tech.meituan.com_2020_08_06_new-zgc-practice-in-meituan.html.png)
@@ -29,7 +26,7 @@ ZGC was initially introduced as an experimental feature in JDK 11, and was decla
 ```txt
    > 分代ZGC意义
        或多或少会获得与单代ZGC所希望的平均超快速延迟，即吞吐量的适量改进，但最大暂停时间可能会出现巨大的改进，尤其是在重负载下。
-       参考:  004.OpenJDK(JVM)学习/009.GC/024.ZGC/001.ZGC性能测试报告-单代&分代性能改进.md
+       参考:  000.深入理解JVM/009.GC/024.GC-ZGC/001.ZGC性能测试报告-单代&分代性能改进.md
 ```
 
 At a glance, ZGC is:
@@ -53,22 +50,22 @@ At its core, ZGC is a concurrent garbage collector, meaning all heavy lifting wo
     
     若不使用分代ZGC，使用单代，则不需要加  -XX:+ZGenerational
     
-    单代&分代ZGC性能差异： 004.OpenJDK(JVM)学习/009.GC/024.ZGC/000.ZGC-IS-Comming.md
+    单代&分代ZGC性能差异： 000.深入理解JVM/009.GC/024.GC-ZGC/000.ZGC-IS-Comming.md
 
 ```
-- 通过 [04.OpenJDK(JVM)学习/009.GC/024.ZGC/000.ZGC-IS-Comming.md](./000.ZGC-IS-Comming.md) 知道，ZGC是一个自适应的GC，在运行Java程序期间，会自动调整分代大小。
-- 分代 & 单代 ZGC 性能差异，参考: [04.OpenJDK(JVM)学习/009.GC/024.ZGC/000.ZGC-IS-Comming.md](./000.ZGC-IS-Comming.md)
+- 通过 [000.ZGC-IS-Comming.md](./000.ZGC-IS-Comming.md) 知道，ZGC是一个自适应的GC，在运行Java程序期间，会自动调整分代大小。
+- 分代 & 单代 ZGC 性能差异，参考: [000.ZGC-IS-Comming.md](./000.ZGC-IS-Comming.md)
 
 ### ZGC 参数
 请参考:[Open ZGC Wiki 20240330](./Docs/Main%20-%20Main%20-%20OpenJDK%20Wiki-20240330.pdf)
 
 ## 注意事项
 + 未分代ZGC 堆外额外内存占用太高，CPU消耗太大导致卡顿，分代ZGC有所改进。
-+ 分代ZGC: GC线程既是并发也是并行<sub>(标记阶段还是有STW:[亚毫秒级别暂停的ZGC原理与极限情况性能测试(中)](./005.LESSONS/560287365-1-16.mp4/))</sub>，自动调优，手动调优只需要指定堆大小(-Xmx)即可,内部工作流程，分代ZGC对比普通ZGC的性能提升，参考:[分代 ZGC 的由来与底层原理](./005.LESSONS/1065521679-1-16.mp4)
++ 分代ZGC: GC线程既是并发也是并行<sub>(标记阶段还是有STW)</sub>，自动调优，手动调优只需要指定堆大小(-Xmx)即可,内部工作流程，分代ZGC对比普通ZGC的性能提升，参考: 分代 ZGC 的由来与底层原理
 + 染色指针是什么，怎么理解
 + Multi-Mapping 是什么
-+ 线程本地握手:[亚毫秒级别暂停的ZGC原理与极限情况性能测试(下)](./005.LESSONS/560287467-1-208.mp4/)
-+ 有了'Concurrent Thread-Stack Processing':[亚毫秒级别暂停的ZGC原理与极限情况性能测试(下)](./005.LESSONS/560287467-1-208.mp4/)再用,使得暂停不到毫秒时间
++ 线程本地握手: 亚毫秒级别暂停的ZGC原理与极限情况性能测试(下)
++ 有了'Concurrent Thread-Stack Processing'再用,使得暂停不到毫秒时间
 + ZGC实现原理: [ZGC-Jfokus-2018.pdf](./Docs/ZGC-Jfokus-2018.pdf)
 
 ## 参考资料

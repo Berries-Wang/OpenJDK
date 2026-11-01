@@ -11,7 +11,7 @@
 ## OpenJDK 小知识
 ```txt
    1. <= OpenJDK8 , 内部使用UTF-16来存储字符串，即两个字节存储一个字符，>=OpenJDK9 使用 '002.JEP 254: Compact Strings' 修改了字符串存储方式 - 字节数组 + 编码标识。目的： 提升内存利用率
-      > 具体请参考: 018.OpenJDK_FUTURE/002.JEP 254: Compact Strings/002.JEP 254: Compact Strings.md
+      > 具体请参考: 000.深入理解JVM/029.JEPS/002.JEP 254: Compact Strings/002.JEP 254: Compact Strings.md
 ```
 
 #### 注意事项
@@ -22,7 +22,7 @@
 
 --- 
 ## 关于GC
-> ps: 是否想了解 ”为什么单体吞吐量不会太高?“ 或其他迷惑的 ，那么请参考: [004.OpenJDK(JVM)学习/009.GC/README.md](./004.OpenJDK(JVM)学习/009.GC/README.md)
+> ps: 是否想了解 ”为什么单体吞吐量不会太高?“ 或其他迷惑的 ，那么请参考: [000.深入理解JVM/009.GC/README.md](./000.深入理解JVM/009.GC/README.md)
 
 ## 参考资料查询
 1. Oracle:[https://docs.oracle.com/](https://docs.oracle.com/)

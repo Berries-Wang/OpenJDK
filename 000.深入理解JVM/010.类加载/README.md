@@ -26,4 +26,4 @@
 ---
 ## 参考资料
 1. 《006.BOOKs/深入理解Java虚拟机.pdf》
-2. 《005.OpenJDK/001.openJdk8-b120/jdk-jdk8-b120》
+2. 《005.OpenJDK/002.OpenJDK8u312-GA/OpenJDK8U312-GA》
