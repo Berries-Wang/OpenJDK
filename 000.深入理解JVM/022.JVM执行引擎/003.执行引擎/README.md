@@ -82,7 +82,7 @@ void Bytecodes::initialize() {
 ```
 
 ### 取指
-[005.OpenJDK/002.OpenJDK8u312-GA/OpenJDK8U312-GA/hotspot/src/cpu/x86/vm/templateInterpreter_x86_64.cpp](../../../005.OpenJDK/002.OpenJDK8u312-GA/OpenJDK8U312-GA/hotspot/src/cpu/x86/vm/templateInterpreter_x86_64.cpp)
+[005.OpenJDK/002.OpenJDK8u312-GA/OpenJDK8U312-GA/hotspot/src/cpu/x86/vm/templateInterpreter_x86_64.cpp](../../../005.OpenJDK/002.OpenJDK8u312-GA/OpenJDK8U312-GA/hotspot/src/cpu/x86/vm/templateInterpreter_x86_64.cpp)（aarch64 对应 [templateInterpreter_aarch64.cpp](../../../005.OpenJDK/002.OpenJDK8u312-GA/OpenJDK8U312-GA/hotspot/src/cpu/aarch64/vm/templateInterpreter_aarch64.cpp)，dispatch 差异与四路径表见下文"aarch64 对照"）
 
 ```cpp
 address InterpreterGenerator::generate_normal_entry(bool synchronized) {
@@ -101,6 +101,23 @@ address InterpreterGenerator::generate_normal_entry(bool synchronized) {
 ```
 
 > 深入取指的两级机制、dispatch 三宏、x86_64 与 aarch64 的 dispatch 汇编对照、JDK21 的变化 → [001.取指.md](./001.取指.md)
+
+#### aarch64 对照：dispatch 寄存器、取指推进与文件路径（8u312 / 21 实证）
+
+图 1 标了两架构的寄存器名，这里把背后的汇编差异落到源码行号上：
+
+- **dispatch 寄存器分工相反**。x86_64 没有常驻表基址寄存器：字节码号常驻 **rbx**，每次跳转用 `lea rscratch1, 分发表; jmp [rscratch1 + rbx*8]` 现算表基址（8u312 `interp_masm_x86_64.cpp` dispatch_base :473-494，jmp 在 :493；21 `interp_masm_x86.cpp:869`）。aarch64 反过来：表基址常驻 **r21（rdispatch）**——方法入场时 `get_dispatch()` 用 `adrp+lea` 装一次（`interp_masm_aarch64.cpp:165-168`，normal entry 里的调用点 `templateInterpreter_aarch64.cpp:1375`），字节码号则放临时 **rscratch1(r8)**，跳转是 `ldr rscratch2, [rdispatch, rscratch2, uxtw(3)]; br rscratch2`（dispatch_base :431-448，br 在 :447；21 对应 :464-500/:492）。`uxtw(3)` = 索引零扩展后乘 8，与 x86 的 `times_8` 等价。
+- **取指推进：一条指令 vs 两步**。x86_64 的 dispatch_next 先 `load_unsigned_byte(rbx, [r13+step])` 再单独 `increment(r13, step)`（:515/:530，注释明言"load 先于推进防 AGI"）；aarch64 一条 `ldrb rscratch1, [rbcp, step]!`（:465）——**pre-index 寻址（`!`后缀）：取字节码的同时把 r22(rbcp) 推进 step**，取指+推进合二为一（21 版 :517）。这也是 [002.译码.md](./002.译码.md) 里 iadd 等模板末尾统一的收尾动作。
+- **21 的共同增量**：dispatch_base 内联线程局部 safepoint poll（x86 `testb [r15_thread+poll_word]` :854-861；aarch64 `ldr rscratch2,[rthread+poll_word]; tbnz` :477-481），命中则改跳 `safept_table`——见下方"与其他模块的关系"的安全点一条。
+
+**表：解释器入口文件两版两架构对照（仓库根相对路径，均 ls 实证）**
+
+| 版本 | x86_64 / x86 | aarch64 |
+|---|---|---|
+| 8u312 | `005.OpenJDK/002.OpenJDK8u312-GA/OpenJDK8U312-GA/hotspot/src/cpu/x86/vm/templateInterpreter_x86_64.cpp`（normal entry :1413，建帧 :568） | `005.OpenJDK/002.OpenJDK8u312-GA/OpenJDK8U312-GA/hotspot/src/cpu/aarch64/vm/templateInterpreter_aarch64.cpp`（normal entry :1326，建帧 :597） |
+| 21 | `005.OpenJDK/007.OpenJDK21-GA/OpenJDK21-GA/src/hotspot/cpu/x86/templateInterpreterGenerator_x86.cpp`（32/64 合一；normal entry :1326，建帧 :624） | `005.OpenJDK/007.OpenJDK21-GA/OpenJDK21-GA/src/hotspot/cpu/aarch64/templateInterpreterGenerator_aarch64.cpp`（normal entry :1569，建帧 :829） |
+
+注意 21 的文件更名：解释器生成器统一加上 `Generator` 后缀并合并 x86 32/64（`templateInterpreter_x86_64.cpp` → `templateInterpreterGenerator_x86.cpp`），aarch64 同步更名。建帧（generate_fixed_frame）的 aarch64 对照走读（stp 成对压栈 vs 逐条 push、寄存器装载时点、monitor/表达式栈预留）见 [JVM函数调用的栈帧 §2.2a](../../002.JVM内核/003.JVM函数调用的栈帧.md)。
 
 ### HotSpot —— 栈式指令集虚拟机
 HotSpot 是一款基于栈式指令集的虚拟机，栈式指令集虚拟机（Stack-based Instruction Set Virtual Machine）是一种基于栈结构来执行指令的虚拟机设计模型。它与基于寄存器的虚拟机形成对比，是两种主要的虚拟机架构之一。

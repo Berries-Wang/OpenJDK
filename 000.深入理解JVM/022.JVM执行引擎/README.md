@@ -7,7 +7,7 @@ Java字节码指令直接对应一段特定逻辑的本地代码，而JVM在解�
 在JVM内部， call_stub 便是实现C程序调用字节码指令的第一步 —— 例如 Java 主函数的调用 。 在JVM执行Java主函数所对应的第一条字节码指令之前，必须经过 call_stub 函数指针进入对应的例程，然后在目标例程中触发对 Java主函数第一条字节码指令的调用。<sub>JVM进入Java方法：可以通过 java.lang.Thread#start()方法进行调试</sub>
 
 
-通过 `第二章：Java 执行引擎工作原理：方法调用 ` ， 可以知道，stub_call 里面会通过method->entry_point进入Java方法调用，那么 entry_point是在哪里初始化的呢? 代码就在:[005.OpenJDK/002.OpenJDK8u312-GA/OpenJDK8U312-GA/hotspot/src/cpu/x86/vm/templateInterpreter_x86_64.cpp](../../005.OpenJDK/002.OpenJDK8u312-GA/OpenJDK8U312-GA/hotspot/src/cpu/x86/vm/templateInterpreter_x86_64.cpp)
+通过 `第二章：Java 执行引擎工作原理：方法调用 ` ， 可以知道，stub_call 里面会通过method->entry_point进入Java方法调用，那么 entry_point是在哪里初始化的呢? 代码就在:[005.OpenJDK/002.OpenJDK8u312-GA/OpenJDK8U312-GA/hotspot/src/cpu/x86/vm/templateInterpreter_x86_64.cpp](../../005.OpenJDK/002.OpenJDK8u312-GA/OpenJDK8U312-GA/hotspot/src/cpu/x86/vm/templateInterpreter_x86_64.cpp)（aarch64 对应 [templateInterpreter_aarch64.cpp](../../005.OpenJDK/002.OpenJDK8u312-GA/OpenJDK8U312-GA/hotspot/src/cpu/aarch64/vm/templateInterpreter_aarch64.cpp)；21 两架构分别更名为 templateInterpreterGenerator_x86.cpp（32/64 合一）与 templateInterpreterGenerator_aarch64.cpp）
 ```c
   InterpreterGenerator::InterpreterGenerator(StubQueue* code) : TemplateInterpreterGenerator(code) {
    generate_all(); // down here so it can be "virtual"
@@ -35,6 +35,8 @@ Java字节码指令直接对应一段特定逻辑的本地代码，而JVM在解�
    libpthread.so.0!start_thread(void * arg) (/build/glibc-FcRMwW/glibc-2.31/nptl/pthread_create.c:477)
    libc.so.6!clone() (/build/glibc-FcRMwW/glibc-2.31/sysdeps/unix/sysv/linux/x86_64/clone.S:95)
 ```
+
+> 上面调用栈第 6 帧的 `InterpreterGenerator::InterpreterGenerator` 构造（x86_64 `templateInterpreter_x86_64.cpp:1976`）在 aarch64 是 `hotspot/src/cpu/aarch64/vm/templateInterpreter_aarch64.cpp:1995`——同款"构造即 generate_all"，入口文件一览表（8u/21 × x86_64/aarch64 四路径）见 [003.执行引擎/README.md](./003.执行引擎/README.md) 的"aarch64 对照"一节。
 
 ## 目录导览
 
