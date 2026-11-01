@@ -36,7 +36,7 @@ Java字节码指令直接对应一段特定逻辑的本地代码，而JVM在解�
    libc.so.6!clone() (/build/glibc-FcRMwW/glibc-2.31/sysdeps/unix/sysv/linux/x86_64/clone.S:95)
 ```
 
-> 上面调用栈第 6 帧的 `InterpreterGenerator::InterpreterGenerator` 构造（x86_64 `templateInterpreter_x86_64.cpp:1976`）在 aarch64 是 `hotspot/src/cpu/aarch64/vm/templateInterpreter_aarch64.cpp:1995`——同款"构造即 generate_all"，入口文件一览表（8u/21 × x86_64/aarch64 四路径）见 [003.执行引擎/README.md](./003.执行引擎/README.md) 的"aarch64 对照"一节。
+> 上面调用栈第 6 帧的 `InterpreterGenerator::InterpreterGenerator` 构造（x86_64 `templateInterpreter_x86_64.cpp:1986`）在 aarch64 是 `hotspot/src/cpu/aarch64/vm/templateInterpreter_aarch64.cpp:1995`——同款"构造即 generate_all"，入口文件一览表（8u/21 × x86_64/aarch64 四路径）见 [003.执行引擎/README.md](./003.执行引擎/README.md) 的"aarch64 对照"一节。
 
 ## 目录导览
 

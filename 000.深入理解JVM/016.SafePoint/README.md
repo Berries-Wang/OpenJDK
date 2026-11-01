@@ -54,7 +54,7 @@ libc.so.6!clone() (/build/glibc-FcRMwW/glibc-2.31/sysdeps/unix/sysv/linux/x86_64
 
 | 环节 | 位置（8u312） | 说明 |
 |---|---|---|
-| sigaction 真正发生处 | `hotspot/src/os/linux/vm/os_linux.cpp:4758` | `struct sigaction sigAct;` 后 `:4766` `sigAct.sa_sigaction = signalHandler;`，flags `SA_SIGINFO|SA_RESTART`（:4760/:4768），`sigaction(sig,&sigAct,&oldAct)` 在 :4775 |
+| sigaction 真正发生处 | `hotspot/src/os/linux/vm/os_linux.cpp:4757` | `struct sigaction sigAct;` 后 `:4766` `sigAct.sa_sigaction = signalHandler;`，flags `SA_SIGINFO|SA_RESTART`（:4761/:4771），`sigaction(sig,&sigAct,&oldAct)` 在 :4777 |
 | C 包装 `signalHandler` | `os_linux.cpp:4609-4614` | 只做 errno 保存/恢复，转调 `JVM_handle_linux_signal(sig, info, uc, true)` |
 | 装哪些信号 | `os::Linux::install_signal_handlers()` `os_linux.cpp:4789`，`:4816` 起 | SIGSEGV(:4816)/SIGPIPE/SIGBUS/SIGILL/SIGFPE/SIGTRAP/SIGXFSZ |
 | 触发点 | `os::init_2()`（`os_linux.cpp:5163`）内 `:5196` 调 `install_signal_handlers()` | 同一函数 `:5168` mmap 出全局轮询页（PROT_READ），`:5171` `set_polling_page` |

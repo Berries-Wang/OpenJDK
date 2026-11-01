@@ -33,8 +33,8 @@ JNI_CreateJavaVM            hotspot/src/share/vm/prims/jni.cpp:5191
 |  :662      Metaspace::global_initialize()                     |
 |  :666      ClassLoaderData::init_null_class_loader_data()     |
 |  :670-673  new LatestMethodCache x4 (finalizer_register 等)   |
-|  :678-689  UseSharedSpaces? MetaspaceShared::initialize_...   |
-|  :690-697  else SymbolTable/StringTable::create_table()       |
+|  :674-681  UseSharedSpaces? MetaspaceShared::initialize_...   |
+|  :683-684  else SymbolTable/StringTable::create_table()       |
 |  :692-694  VerifySubSet 非空? initialize_verify_flags()       |
 +---------------------------------------------------------------+
 ```
@@ -89,7 +89,7 @@ JNI_CreateJavaVM            hotspot/src/share/vm/prims/jni.cpp:5191
 |        预留失败?                                               |
 |          :959  ZeroBasedNarrowOop  再试一次                    |
 |          :966  HeapBasedNarrowOop 最后一次(放任意高位)          |
-|          :975  全失败 -> vm_exit_during_initialization         |
+|          :979  全失败 -> vm_exit_during_initialization         |
 |  :987  UseCompressedOops:                                     |
 |          narrow_oop_base = total_rs.base() - 1 page           |
 |        (低一页做隐式空指针保护)                                  |
@@ -126,12 +126,12 @@ JNI_CreateJavaVM            hotspot/src/share/vm/prims/jni.cpp:5191
 |  :785  ---> Universe::initialize_heap()      :838             |
 |  :790      Universe::initialize_tlab()      :847              |
 |  :792      Metaspace::global_initialize()                     |
-|  :803      JVMFlagLimit AfterMemoryInit 约束复查               |
+|  :798      JVMFlagLimit AfterMemoryInit 约束复查               |
 |  :804      ClassLoaderData::init_null_class_loader_data()     |
 |  :808-812  LatestMethodCache x5 (do_stack_walk 等)            |
-|  :835-836  SymbolTable/StringTable::create_table()            |
-|  :839      VerifySubSet -> initialize_verify_flags()          |
-|  :842      ResolvedMethodTable::create_table()                |
+|  :826-827  SymbolTable/StringTable::create_table()            |
+|  :830      VerifySubSet -> initialize_verify_flags()          |
+|  :833      ResolvedMethodTable::create_table()                |
 +---------------------------------------------------------------+
 
 +---------------------------------------------------------------+
@@ -177,7 +177,7 @@ JNI_CreateJavaVM            hotspot/src/share/vm/prims/jni.cpp:5191
 
 | 环节 | 8u312（universe.cpp） | 21（universe.cpp） |
 |---|---|---|
-| 子集字符串解析 `initialize_verify_flags` | :1378（universe_init 内调用 :693） | :1071（调用 :839） |
+| 子集字符串解析 `initialize_verify_flags` | :1378（universe_init 内调用 :693） | :1071（调用 :830） |
 | 位查询 `should_verify_subset` | :1418 | :1114 |
 | 总入口 `Universe::verify` | :1425 | :1121 |
 | 21 特有 `calculate_verify_data` | — | :889（reserve_heap 成功后预计算堆校验数据） |
